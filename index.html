@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мир Динозавров</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Palatino', 'Georgia', serif;
+            background: linear-gradient(to bottom, #8B4513 0%, #D2691E 50%, #DEB887 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Юрский период фон */
+        .prehistoric-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><path d="M0,400 Q300,200 600,400 T1200,400 L1200,800 L0,800 Z" fill="%23228B22" opacity="0.3"/></svg>') no-repeat bottom;
+            background-size: cover;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Вулканический дым */
+        .volcano-smoke {
+            position: fixed;
+            bottom: 0;
+            right: 10%;
+            width: 200px;
+            height: 300px;
+            background: radial-gradient(ellipse at bottom, rgba(139, 69, 19, 0.8), transparent);
+            border-radius: 50%;
+            animation: smoke-rise 8s ease-out infinite;
+            z-index: 1;
+        }
+
+        @keyframes smoke-rise {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-300px) scale(2);
+                opacity: 0;
+            }
+        }
+
+        /* Хедер */
+        header {
+            background: linear-gradient(135deg, rgba(139, 69, 19, 0.9), rgba(160, 82, 45, 0.9));
+            padding: 3rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 5px solid #654321;
+        }
+
+        .dino-title {
+            font-size: 4.5rem;
+            color: #FFD700;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+            position: relative;
+            animation: dino-roar 3s ease-in-out infinite;
+        }
+
+        @keyframes dino-roar {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .era-subtitle {
+            color: #F5DEB3;
+            font-size: 1.8rem;
+            margin-top: 1rem;
+            font-style: italic;
+        }
+
+        /* Навигация */
+        nav {
+            background: rgba(101, 67, 33, 0.95);
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 2px solid #8B4513;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-menu {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+
+        .nav-menu a {
+            color: #F5DEB3;
+            text-decoration: none;
+            padding: 0.8rem 1.5rem;
+            border: 2px solid #8B4513;
+            border-radius: 30px;
+            transition: all 0.3s;
+            background: rgba(139, 69, 19, 0.3);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .nav-menu a:hover {
+            background: rgba(255, 215, 0, 0.2);
+            border-color: #FFD700;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Контейнер */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Периоды */
+        .periods-section {
+            margin: 4rem 0;
+        }
+
+        .section-title {
+            font-size: 3rem;
+            text-align: center;
+            color: #FFD700;
+            margin-bottom: 3rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .periods-timeline {
+            position: relative;
+            padding: 2rem 0;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to bottom, #8B4513, #D2691E);
+            transform: translateX(-50%);
+        }
+
+        .period-card {
+            background: rgba(245, 222, 179, 0.9);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 2rem 0;
+            position: relative;
+            width: 45%;
+            border: 3px solid #8B4513;
+            transition: all 0.3s;
+        }
+
+        .period-card:nth-child(odd) {
+            margin-left: auto;
+        }
+
+        .period-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .period-name {
+            font-size: 2rem;
+            color: #8B4513;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .period-years {
+            color: #654321;
+            font-style: italic;
+            margin-bottom: 1rem;
+        }
+
+        .period-description {
+            color: #654321;
+            line-height: 1.6;
+        }
+
+        /* Динозавры */
+        .dinosaurs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .dino-card {
+            background: linear-gradient(135deg, rgba(245, 222, 179, 0.9), rgba(255, 248, 220, 0.9));
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s;
+            border: 3px solid #8B4513;
+            position: relative;
+        }
+
+        .dino-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #8B4513, #D2691E, #8B4513);
+            animation: dino-stripes 3s linear infinite;
+        }
+
+        @keyframes dino-stripes {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .dino-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .dino-image {
+            height: 200px;
+            background: linear-gradient(135deg, #228B22, #32CD32);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 6rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dino-image::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(139, 69, 19, 0.1), transparent);
+            animation: rotate 10s linear infinite;
+        }
+
+        @keyframes rotate {
+            to { transform: rotate(360deg); }
+        }
+
+        .dino-info {
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .dino-name {
+            font-size: 1.8rem;
+            color: #8B4513;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .dino-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .dino-stat {
+            padding: 0.5rem;
+            background: rgba(139, 69, 19, 0.1);
+            border-radius: 10px;
+            border: 1px solid #8B4513;
+        }
+
+        .stat-label {
+            color: #654321;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            color: #8B4513;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        /* Ископаемые */
+        .fossils-section {
+            background: rgba(139, 69, 19, 0.1);
+            border-radius: 30px;
+            padding: 3rem;
+            margin: 3rem 0;
+            border: 2px solid #8B4513;
+        }
+
+        .fossils-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .fossil-item {
+            background: rgba(245, 222, 179, 0.8);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s;
+            border: 2px solid #8B4513;
+            cursor: pointer;
+        }
+
+        .fossil-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .fossil-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            animation: wiggle 2s ease-in-out infinite;
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        .fossil-name {
+            font-size: 1.2rem;
+            color: #8B4513;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .fossil-age {
+            color: #654321;
+            font-style: italic;
+        }
+
+        /* Летающий птеродактиль */
+        .pterodactyl {
+            position: fixed;
+            font-size: 3rem;
+            top: 10%;
+            left: -100px;
+            animation: fly 15s linear infinite;
+            z-index: 10;
+        }
+
+        @keyframes fly {
+            from {
+                left: -100px;
+                transform: translateY(0);
+            }
+            25% {
+                transform: translateY(-30px);
+            }
+            50% {
+                transform: translateY(30px);
+            }
+            75% {
+                transform: translateY(-20px);
+            }
+            to {
+                left: 110%;
+                transform: translateY(0);
+            }
+        }
+
+        /* Метеорит */
+        .meteor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, #FF4500, #FF6347);
+            border-radius: 50%;
+            box-shadow: 0 0 20px #FF4500;
+            animation: meteor-fall 5s linear infinite;
+            z-index: 5;
+        }
+
+        @keyframes meteor-fall {
+            from {
+                transform: translate(-100px, -100px);
+                opacity: 1;
+            }
+            to {
+                transform: translate(calc(100vw + 100px), calc(100vh + 100px));
+                opacity: 0;
+            }
+        }
+
+        /* Информационная панель */
+        .info-panel {
+            background: rgba(139, 69, 19, 0.9);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 3rem 0;
+            color: #F5DEB3;
+            border: 2px solid #FFD700;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .info-box {
+            text-align: center;
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            border: 1px solid #8B4513;
+        }
+
+        .info-number {
+            font-size: 2.5rem;
+            color: #FFD700;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-label {
+            font-size: 1.1rem;
+            color: #F5DEB3;
+        }
+
+        /* Кнопка */
+        .explore-button {
+            background: linear-gradient(135deg, #8B4513, #D2691E);
+            border: 2px solid #FFD700;
+            color: #FFD700;
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            margin: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .explore-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 215, 0, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .explore-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.4);
+        }
+
+        .explore-button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+    </style>
+</head>
+<body>
+    <div class="prehistoric-bg"></div>
+    <div class="volcano-smoke"></div>
+    <div class="pterodactyl">🦅</div>
+    <div class="meteor" style="top: 10%; left: 20%;"></div>
+    <div class="meteor" style="top: 30%; left: 60%; animation-delay: 2s;"></div>
+    <div class="meteor" style="top: 5%; left: 80%; animation-delay: 4s;"></div>
+
+    <header>
+        <h1 class="dino-title">🦕 МИР ДИНОЗАВРОВ 🦖</h1>
+        <p class="era-subtitle">Путешествие в мезозойскую эру</p>
+    </header>
+
+    <nav>
+        <ul class="nav-menu">
+            <li><a href="#periods">📅 Периоды</a></li>
+            <li><a href="#dinosaurs">🦕 Динозавры</a></li>
+            <li><a href="#fossils">🦴 Ископаемые</a></li>
+            <li><a href="#extinction">💥 Вымирание</a></li>
+            <li><a href="#discovery">🔍 Открытия</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <section id="periods" class="periods-section">
+            <h2 class="section-title">ГЕОЛОГИЧЕСКИЕ ПЕРИОДЫ</h2>
+            <div class="periods-timeline">
+                <div class="timeline-line"></div>
+                <div class="period-card">
+                    <h3 class="period-name">Триасовый период</h3>
+                    <p class="period-years">252 - 201 млн лет назад</p>
+                    <p class="period-description">Появление первых динозавров. Пангея начинает разделяться. Архозавры доминируют на суше.</p>
+                </div>
+                <div class="period-card">
+                    <h3 class="period-name">Юрский период</h3>
+                    <p class="period-years">201 - 145 млн лет назад</p>
+                    <p class="period-description">Золотой век динозавров. Появление гигантских зауроподов. Первые птицы и млекопитающие.</p>
+                </div>
+                <div class="period-card">
+                    <h3 class="period-name">Меловой период</h3>
+                    <p class="period-years">145 - 66 млн лет назад</p>
+                    <p class="period-description">Цветущие растения. Тираннозавры и трицератопсы. Массовое вымирание в конце периода.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="dinosaurs" class="dinosaurs-grid">
+            <div class="dino-card">
+                <div class="dino-image">🦕</div>
+                <div class="dino-info">
+                    <h3 class="dino-name">Брахиозавр</h3>
+                    <div class="dino-stats">
+                        <div class="dino-stat">
+                            <div class="stat-label">Длина</div>
+                            <div class="stat-value">25 м</div>
+                        </div>
+                        <div class="dino-stat">
+                            <div class="stat-label">Вес</div>
+                            <div class="stat-value">30 тонн</div>
+                        </div>
+                        <div class="dino-stat">
+                            <div class="stat-label">Питание</div>
+                            <div class="stat-value">Травоядный</div>
+                        </div>
+                        <div class="dino-stat">
+                            <div class="stat-label">Период</div>
+                            <div class="stat-value">Юрский</div>
+                        </div>
+                    </div>
+                    <button class="explore-button">Узнать больше</button>
+                </div>
+            </div>
+            <div class="dino-card">
+                <div class="dino-image">🦖</div>
+                <div class="dino-info">
+                    <h3 class="dino-name">Тираннозавр</h3>
+                    <div class="dino-stats">
+                        <div class="dino-stat">
+                            <div class="stat-label">Длина</div>
+                            <div class="stat-value">12 м</div>
+                        </div>
+                        <div class="dino-stat">
+                            <div class="stat-label">Вес</div>
+                            <div class="stat-value">8 тонн</div>
+                        </div>
+                        <div class="dino-stat">
+                            <div class="stat-label">Питание</div>
+                            <div class="stat-value">Хищник</div>
+                        </div>
+                        <div class="dino-stat">
+                            <div class="stat-label">Период</div>
+                            <div class="stat-value">Меловой</div>
+                        </div>
+                    </div>
+                    <button class="explore-button">Узнать больше</button>
+                </div>
+            </div>
+            <div class="dino-card">
+                <div class="dino-image">🦴</div>
+                <div class="dino-info">
+                    <h3 class="dino-name">Трицератопс</h3>
+                    <div class="dino-stats">
+                        <div class="dino-stat">
+                            <div class="stat-label">Длина</div>
+                            <div class="stat-value">9 м</div>
+                        </div>
+                        <div class="dino-stat">
+                            <div class="stat-label">Вес</div>
+                            <div class="stat-value">12 тонн</div>
+                        </div>
+                        <div class="dino-stat">
+                            <div class="stat-label">Питание</div>
+                            <div class="stat-value">Травоядный</div>
+                        </div>
+                        <div class="dino-stat">
+                            <div class="stat-label">Период</div>
+                            <div class="stat-value">Меловой</div>
+                        </div>
+                    </div>
+                    <button class="explore-button">Узнать больше</button>
+                </div>
+            </div>
+            <div class="dino-card">
+                <div class="dino-image">🥚</div>
+                <div class="dino-info">
+                    <h3 class="dino-name">Велоцираптор</h3>
+                    <div class="dino-stats">
+                        <div class="dino-stat">
+                            <div class="stat-label">Длина</div>
+                            <div class="stat-value">2 м</div>
+                        </div>
+                        <div class="dino-stat">
+                            <div class="stat-label">Вес</div>
+                            <div class="stat-value">15 кг</div>
+                        </div>
+                        <div class="dino-stat">
+                            <div class="stat-label">Питание</div>
+                            <div class="stat-value">Хищник</div>
+                        </div>
+                        <div class="dino-stat">
+                            <div class="stat-label">Период</div>
+                            <div class="stat-value">Меловой</div>
+                        </div>
+                    </div>
+                    <button class="explore-button">Узнать больше</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="fossils" class="fossils-section">
+            <h2 class="section-title">ИСКОПАЕМЫЕ НАХОДКИ</h2>
+            <div class="fossils-grid">
+                <div class="fossil-item">
+                    <div class="fossil-icon">🦴</div>
+                    <div class="fossil-name">Череп тираннозавра</div>
+                    <div class="fossil-age">68 млн лет</div>
+                </div>
+                <div class="fossil-item">
+                    <div class="fossil-icon">🥚</div>
+                    <div class="fossil-name">Яйца динозавров</div>
+                    <div class="fossil-age">150 млн лет</div>
+                </div>
+                <div class="fossil-item">
+                    <div class="fossil-icon">🦷</div>
+                    <div class="fossil-name">Зубы карнотавра</div>
+                    <div class="fossil-age">70 млн лет</div>
+                </div>
+                <div class="fossil-item">
+                    <div class="fossil-icon">🐾</div>
+                    <div class="fossil-name">Следы динозавров</div>
+                    <div class="fossil-age">200 млн лет</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="info-panel">
+            <h2 style="text-align: center; font-size: 2.5rem; margin-bottom: 2rem;">ФАКТЫ О ДИНОЗАВРАХ</h2>
+            <div class="info-grid">
+                <div class="info-box">
+                    <div class="info-number">700+</div>
+                    <div class="info-label">Видов динозавров</div>
+                </div>
+                <div class="info-box">
+                    <div class="info-number">165 млн</div>
+                    <div class="info-label">Лет доминирования</div>
+                </div>
+                <div class="info-box">
+                    <div class="info-number">40 м</div>
+                    <div class="info-label">Максимальная длина</div>
+                </div>
+                <div class="info-box">
+                    <div class="info-number">66 млн</div>
+                    <div class="info-label">Лет назад вымирание</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Создаем больше летающих птеродактилей
+        function createPterodactyl() {
+            const ptero = document.createElement('div');
+            ptero.className = 'pterodactyl';
+            ptero.textContent = '🦅';
+            ptero.style.top = (5 + Math.random() * 30) + '%';
+            ptero.style.animationDuration = (10 + Math.random() * 10) + 's';
+            ptero.style.animationDelay = Math.random() * 5 + 's';
+            document.body.appendChild(ptero);
+            
+            setTimeout(() => {
+                ptero.remove();
+            }, 20000);
+        }
+        
+        setInterval(createPterodactyl, 5000);
+
+        // Создаем метеориты
+        function createMeteor() {
+            const meteor = document.createElement('div');
+            meteor.className = 'meteor';
+            meteor.style.top = Math.random() * 30 + '%';
+            meteor.style.left = Math.random() * 100 + '%';
+            meteor.style.animationDuration = (3 + Math.random() * 3) + 's';
+            document.body.appendChild(meteor);
+            
+            setTimeout(() => {
+                meteor.remove();
+            }, 6000);
+        }
+        
+        setInterval(createMeteor, 2000);
+    </script>
+</body>
+</html>
